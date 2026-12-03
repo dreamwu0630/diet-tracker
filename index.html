@@ -694,7 +694,21 @@
         const sortedMonths = Array.from(monthsSet).sort((a, b) => b.localeCompare(a));
         monthGroup.innerHTML = sortedMonths.map(ym => {
             const [y, m] = ym.split('-');
-            return `<option value="${ym}">${y} 年 ${parseInt(m)} 月</option>`; }).join('');  if (Array.from(selectEl.options).some(o => o.value === currentChartRange)) { selectEl.value = currentChartRange; } }  function getRangeLabel(range) { if (range === 'all') return '全部紀錄'; if (range.includes('-')) { const [y, m] = range.split('-'); return `${y} 年 ${parseInt(m)} 月`; } return `近 ${range} 天`;
+            return `<option value="${ym}">${y} 年 ${parseInt(m)} 月</option>`;
+        }).join('');
+
+        if (Array.from(selectEl.options).some(o => o.value === currentChartRange)) {
+            selectEl.value = currentChartRange;
+        }
+    }
+
+    function getRangeLabel(range) {
+        if (range === 'all') return '全部紀錄';
+        if (range.includes('-')) {
+            const [y, m] = range.split('-');
+            return `${y} 年 ${parseInt(m)} 月`;
+        }
+        return `近 ${range} 天`;
     }
 
     function getFilteredMealData() {
@@ -798,7 +812,17 @@
         if (currentChartMeal === 'all') {
             const daysCount = dayList.length;
             titleText = `${rangeText} ・ 日均${metricName}`;
-            countText = daysCount > 0 ? `共 ${daysCount} 天紀錄` : '此區間尚無紀錄'; if (daysCount > 0) { const total = filteredEntries.reduce((sum, e) => { return sum + (isCal ? (Math.round(parseFloat(e.calories)) \vert{}\vert{} 0) : (parseFloat(e.protein) \vert{}\vert{} 0)); }, 0); avgVal = isCal ? Math.round(total / daysCount) : round1(total / daysCount); } } else { const mealEntries = filteredEntries.filter(e => normalizeMealCategory(e.category) === currentChartMeal); const mealCount = mealEntries.length; titleText = `${rangeText} ・ ${currentChartMeal}平均${metricName}`;
+            countText = daysCount > 0 ? `共 ${daysCount} 天紀錄` : '此區間尚無紀錄';
+            if (daysCount > 0) {
+                const total = filteredEntries.reduce((sum, e) => {
+                    return sum + (isCal ? (Math.round(parseFloat(e.calories)) || 0) : (parseFloat(e.protein) || 0));
+                }, 0);
+                avgVal = isCal ? Math.round(total / daysCount) : round1(total / daysCount);
+            }
+        } else {
+            const mealEntries = filteredEntries.filter(e => normalizeMealCategory(e.category) === currentChartMeal);
+            const mealCount = mealEntries.length;
+            titleText = `${rangeText} ・ ${currentChartMeal}平均${metricName}`;
             countText = mealCount > 0 ? `有紀錄 ${mealCount} 餐` : `此區間無${currentChartMeal}紀錄`;
             if (mealCount > 0) {
                 const total = mealEntries.reduce((sum, e) => {
@@ -832,11 +856,72 @@
         const neededWidth = dayList.length * 48;
         const containerWidth = scrollWrapper.clientWidth || 320;
         if (neededWidth > containerWidth) {
-            innerBox.style.width = `${neededWidth}px`; scrollHint.classList.remove('hidden'); scrollHint.classList.add('flex'); } else { innerBox.style.width = '100\%'; scrollHint.classList.add('hidden'); scrollHint.classList.remove('flex'); }  let datasets = []; if (currentChartMeal === 'all') { datasets = ['早餐', '午餐', '晚餐', '宵夜', '點心/其他'].map(meal => ({ label: meal, data: dayList.map(d => d.meals[meal][field]), backgroundColor: PASTEL_COLORS[meal], borderRadius: 4, borderSkipped: false, stack: 'meals', maxBarThickness: 28 })); } else { datasets = [{ label: `${currentChartMeal}${currentChartMetric === 'calories' ? '熱量' : '蛋白質'}`, data: dayList.map(d => d.meals[currentChartMeal][field]), backgroundColor: PASTEL_COLORS[currentChartMeal] \vert{}\vert{} '#8FB096', borderRadius: 6, borderSkipped: false, maxBarThickness: 32 }]; }  if (chartInstance) chartInstance.destroy();  chartInstance = new Chart(ctx, { type: 'bar', data: { labels, datasets }, options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: currentChartMeal === 'all', position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', padding: 14, color: '#8A847C', font: { size: 12 } } }, tooltip: { backgroundColor: 'rgba(46, 44, 41, 0.92)', padding: 12, cornerRadius: 12, titleFont: { size: 13 }, bodyFont: { size: 13 }, callbacks: { label: (item) => `${item.dataset.label}：${item.parsed.y}${unit}`,
+            innerBox.style.width = `${neededWidth}px`;
+            scrollHint.classList.remove('hidden');
+            scrollHint.classList.add('flex');
+        } else {
+            innerBox.style.width = '100%';
+            scrollHint.classList.add('hidden');
+            scrollHint.classList.remove('flex');
+        }
+
+        let datasets = [];
+        if (currentChartMeal === 'all') {
+            datasets = ['早餐', '午餐', '晚餐', '宵夜', '點心/其他'].map(meal => ({
+                label: meal,
+                data: dayList.map(d => d.meals[meal][field]),
+                backgroundColor: PASTEL_COLORS[meal],
+                borderRadius: 4,
+                borderSkipped: false,
+                stack: 'meals',
+                maxBarThickness: 28
+            }));
+        } else {
+            datasets = [{
+                label: `${currentChartMeal}${currentChartMetric === 'calories' ? '熱量' : '蛋白質'}`,
+                data: dayList.map(d => d.meals[currentChartMeal][field]),
+                backgroundColor: PASTEL_COLORS[currentChartMeal] || '#8FB096',
+                borderRadius: 6,
+                borderSkipped: false,
+                maxBarThickness: 32
+            }];
+        }
+
+        if (chartInstance) chartInstance.destroy();
+
+        chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: { labels, datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: {
+                        display: currentChartMeal === 'all',
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 10,
+                            boxHeight: 10,
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            padding: 14,
+                            color: '#8A847C',
+                            font: { size: 12 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(46, 44, 41, 0.92)',
+                        padding: 12,
+                        cornerRadius: 12,
+                        titleFont: { size: 13 },
+                        bodyFont: { size: 13 },
+                        callbacks: {
+                            label: (item) => `${item.dataset.label}：${item.parsed.y} ${unit}`,
                             footer: (items) => {
                                 if (currentChartMeal !== 'all') return '';
                                 const sum = round1(items.reduce((acc, i) => acc + i.parsed.y, 0));
-                                return `當日總計：${sum}${unit}`;
+                                return `當日總計：${sum} ${unit}`;
                             }
                         }
                     }
@@ -1057,8 +1142,90 @@
             `).join('');
         }
         if (hintEl) {
-            hintEl.textContent = `${MEAL_ORDER[activeIdx]} (${activeIdx + 1}/4) ・ 左右滑動瀏覽`; } if (prevBtn) prevBtn.disabled = activeIdx <= 0; if (nextBtn) nextBtn.disabled = activeIdx >= MEAL_ORDER.length - 1; }  function initCarouselScrollListener() { const carousel = document.getElementById('meal-carousel'); if (!carousel) return; let scrollDebounce = null; carousel.addEventListener('scroll', () => { clearTimeout(scrollDebounce); scrollDebounce = setTimeout(() => { const slides = carousel.querySelectorAll('.meal-slide'); if (!slides.length) return; const center = carousel.scrollLeft + carousel.clientWidth / 2; let closestIdx = 0; let minDist = Infinity; slides.forEach((slide, idx) => { const slideCenter = slide.offsetLeft + slide.offsetWidth / 2; const dist = Math.abs(center - slideCenter); if (dist < minDist) { minDist = dist; closestIdx = idx; } }); updateCarouselUI(closestIdx); }, 60); }); }  // ========================================== // 體態與儀表板 // ========================================== function openScaleModal() { const m = document.getElementById('scale-modal'); if (state.scaleData.length > 0) { const latest = state.scaleData[0]; document.getElementById('input-weight').value = latest.weight \vert{}\vert{} ''; document.getElementById('input-fat').value = latest.fat \vert{}\vert{} ''; document.getElementById('input-waist').value = latest.waist \vert{}\vert{} ''; } else { document.getElementById('input-weight').value = ''; document.getElementById('input-fat').value = ''; document.getElementById('input-waist').value = ''; } m.classList.remove('hidden'); setTimeout(() => m.classList.remove('opacity-0'), 10); }  function saveScaleData() { const weight = parseFloat(document.getElementById('input-weight').value); const fat = parseFloat(document.getElementById('input-fat').value); const waist = parseFloat(document.getElementById('input-waist').value);  if (!weight && !fat && !waist) { closeModal('scale-modal'); return; }  const newScaleEntry = { id: 'scale_' + Date.now(), date: new Date().toISOString().split('T')[0], weight: weight \vert{}\vert{} 0, fat: fat \vert{}\vert{} 0, waist: waist \vert{}\vert{} 0 };  const todayIndex = state.scaleData.findIndex(e => e.date === newScaleEntry.date); if (todayIndex !== -1) state.scaleData[todayIndex] = newScaleEntry; else state.scaleData.unshift(newScaleEntry);  localStorage.setItem('scale_entries_v2', JSON.stringify(state.scaleData)); closeModal('scale-modal'); renderScaleData(); showToast('已更新最新體態'); }  function renderScaleData() { if (state.scaleData.length === 0) return; const latest = state.scaleData[0]; document.getElementById('display-weight').textContent = latest.weight ? `${latest.weight} kg` : '-';
-        document.getElementById('display-fat').textContent = latest.fat ? `${latest.fat} \%` : '-'; document.getElementById('display-waist').textContent = latest.waist ? `${latest.waist} cm` : '-';
+            hintEl.textContent = `${MEAL_ORDER[activeIdx]} (${activeIdx + 1}/4) ・ 左右滑動瀏覽`;
+        }
+        if (prevBtn) prevBtn.disabled = activeIdx <= 0;
+        if (nextBtn) nextBtn.disabled = activeIdx >= MEAL_ORDER.length - 1;
+    }
+
+    function initCarouselScrollListener() {
+        const carousel = document.getElementById('meal-carousel');
+        if (!carousel) return;
+        let scrollDebounce = null;
+        carousel.addEventListener('scroll', () => {
+            clearTimeout(scrollDebounce);
+            scrollDebounce = setTimeout(() => {
+                const slides = carousel.querySelectorAll('.meal-slide');
+                if (!slides.length) return;
+                const center = carousel.scrollLeft + carousel.clientWidth / 2;
+                let closestIdx = 0;
+                let minDist = Infinity;
+                slides.forEach((slide, idx) => {
+                    const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+                    const dist = Math.abs(center - slideCenter);
+                    if (dist < minDist) {
+                        minDist = dist;
+                        closestIdx = idx;
+                    }
+                });
+                updateCarouselUI(closestIdx);
+            }, 60);
+        });
+    }
+
+    // ==========================================
+    // 體態與儀表板
+    // ==========================================
+    function openScaleModal() {
+        const m = document.getElementById('scale-modal');
+        if (state.scaleData.length > 0) {
+            const latest = state.scaleData[0];
+            document.getElementById('input-weight').value = latest.weight || '';
+            document.getElementById('input-fat').value = latest.fat || '';
+            document.getElementById('input-waist').value = latest.waist || '';
+        } else {
+            document.getElementById('input-weight').value = '';
+            document.getElementById('input-fat').value = '';
+            document.getElementById('input-waist').value = '';
+        }
+        m.classList.remove('hidden');
+        setTimeout(() => m.classList.remove('opacity-0'), 10);
+    }
+
+    function saveScaleData() {
+        const weight = parseFloat(document.getElementById('input-weight').value);
+        const fat = parseFloat(document.getElementById('input-fat').value);
+        const waist = parseFloat(document.getElementById('input-waist').value);
+
+        if (!weight && !fat && !waist) {
+            closeModal('scale-modal');
+            return;
+        }
+
+        const newScaleEntry = {
+            id: 'scale_' + Date.now(),
+            date: new Date().toISOString().split('T')[0],
+            weight: weight || 0,
+            fat: fat || 0,
+            waist: waist || 0
+        };
+
+        const todayIndex = state.scaleData.findIndex(e => e.date === newScaleEntry.date);
+        if (todayIndex !== -1) state.scaleData[todayIndex] = newScaleEntry;
+        else state.scaleData.unshift(newScaleEntry);
+
+        localStorage.setItem('scale_entries_v2', JSON.stringify(state.scaleData));
+        closeModal('scale-modal');
+        renderScaleData();
+        showToast('已更新最新體態');
+    }
+
+    function renderScaleData() {
+        if (state.scaleData.length === 0) return;
+        const latest = state.scaleData[0];
+        document.getElementById('display-weight').textContent = latest.weight ? `${latest.weight} kg` : '-';
+        document.getElementById('display-fat').textContent = latest.fat ? `${latest.fat} %` : '-';
+        document.getElementById('display-waist').textContent = latest.waist ? `${latest.waist} cm` : '-';
         const dateObj = new Date(latest.date);
         document.getElementById('scale-date').innerHTML = `${dateObj.getMonth() + 1}/${dateObj.getDate()} 紀錄 <i class="ph ph-caret-right text-xs"></i>`;
     }
@@ -1084,7 +1251,11 @@
         const remainPro = round1(DAILY_PROTEIN_GOAL - totalProtein);
         document.getElementById('protein-status').textContent = remainPro > 0
             ? `還差 ${remainPro}g（目標 ${DAILY_PROTEIN_GOAL}g）`
-            : `今日已達標（${totalProtein}g）`;  document.getElementById('water-text').textContent = `${totalWater} / ${DAILY_WATER_GOAL} ml`; const waterPct = Math.min((totalWater / DAILY_WATER_GOAL) * 100, 100); document.getElementById('water-bar').style.width = `${waterPct}%`;
+            : `今日已達標（${totalProtein}g）`;
+
+        document.getElementById('water-text').textContent = `${totalWater} / ${DAILY_WATER_GOAL} ml`;
+        const waterPct = Math.min((totalWater / DAILY_WATER_GOAL) * 100, 100);
+        document.getElementById('water-bar').style.width = `${waterPct}%`;
     }
 
     // ==========================================
@@ -1123,7 +1294,8 @@
     }
 
     function toggleNote(id) {
-        const drawer = document.getElementById(`note-drawer-${id}`); const chevron = document.getElementById(`note-chevron-${id}`);
+        const drawer = document.getElementById(`note-drawer-${id}`);
+        const chevron = document.getElementById(`note-chevron-${id}`);
         if (!drawer) return;
         drawer.classList.toggle('open');
         if (chevron) chevron.classList.toggle('rotated');
@@ -1219,4 +1391,377 @@
                         </div>
                         <div class="flex items-center gap-3">
                             <span class="text-sm font-semibold text-oat-dark">+${entry.amount || 250} ml</span>
-                            <button onclick="
+                            <button onclick="deleteEntry('${entry.id}')" class="text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg p-1.5 transition" title="刪除">
+                                <i class="ph ph-trash text-lg"></i>
+                            </button>
+                        </div>
+                    </div>`;
+                } else {
+                    const hasNotes = Boolean(entry.analysis || entry.advice);
+                    const catStyle = getCategoryStyle(entry.category);
+                    const safeId = entry.id.replace(/[^a-zA-Z0-9_-]/g, '');
+
+                    html += `
+                    <article class="p-4 sm:p-5 bg-paper/75 hover:bg-paper rounded-2xl transition">
+                        <div class="flex justify-between items-start gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-sm font-semibold px-3 py-0.5 rounded-full ${catStyle}">${entry.category}</span>
+                                ${entry.context ? `<span class="text-xs text-muted bg-surface px-2.5 py-0.5 rounded-full">${entry.context}</span>` : ''}
+                            </div>
+                            <button onclick="deleteEntry('${entry.id}')" class="text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg p-1.5 -mr-1 transition shrink-0" title="刪除紀錄">
+                                <i class="ph ph-trash text-lg"></i>
+                            </button>
+                        </div>
+
+                        <h3 class="text-base font-bold text-ink mt-2.5 leading-snug">${entry.title}</h3>
+
+                        ${(entry.calories > 0 || entry.protein > 0) ? `
+                        <div class="flex items-center gap-3 text-sm text-muted mt-2">
+                            ${entry.calories > 0 ? `<span>約 ${entry.calories} 大卡</span>` : ''}
+                            ${entry.protein > 0 ? `<span class="text-sage font-semibold">蛋白質 ${round1(entry.protein)}g</span>` : ''}
+                        </div>` : ''}
+
+                        ${hasNotes ? `
+                        <button onclick="toggleNote('${safeId}')" class="mt-3.5 pt-3 border-t border-stone-200/60 w-full flex items-center justify-between text-sm text-muted hover:text-ink transition">
+                            <span class="flex items-center gap-1.5 font-medium">
+                                <i class="ph ph-sparkle text-sage text-base"></i> 查看營養筆記
+                            </span>
+                            <i id="note-chevron-${safeId}" class="ph ph-caret-down chevron-icon text-base"></i>
+                        </button>
+                        <div id="note-drawer-${safeId}" class="note-drawer">
+                            <div>
+                                <div class="mt-3 p-4 bg-surface rounded-2xl text-sm space-y-2.5 leading-relaxed text-ink/85">
+                                    ${entry.analysis ? `<p><span class="font-bold text-ink">營養觀察：</span>${entry.analysis}</p>` : ''}
+                                    ${entry.advice ? `<p><span class="font-bold text-sage">微調建議：</span>${entry.advice}</p>` : ''}
+                                </div>
+                            </div>
+                        </div>` : ''}
+                    </article>`;
+                }
+            });
+
+            html += `</div></div>`;
+        });
+
+        container.innerHTML = html;
+    }
+
+    // ==========================================
+    // 新增、刪除、匯入與備份
+    // ==========================================
+    function addWater() {
+        const entry = {
+            id: 'water_' + Date.now(),
+            type: 'water',
+            title: '喝水',
+            amount: 250,
+            timestamp: new Date().toISOString()
+        };
+        state.entries.unshift(entry);
+        saveData();
+        renderDashboard();
+        renderTimeline();
+        showToast('已喝水 +250ml');
+    }
+
+    function selectModalCategory(cat) {
+        document.getElementById('entry-type').value = cat;
+        document.getElementById('modal-title').textContent = `記錄${cat}`;
+        document.querySelectorAll('.mcat-btn').forEach(btn => {
+            if (btn.dataset.mcat === cat) {
+                btn.className = 'mcat-btn text-sm px-3.5 py-1.5 rounded-full bg-ink text-paper font-medium transition';
+            } else {
+                btn.className = 'mcat-btn text-sm px-3.5 py-1.5 rounded-full bg-paper text-muted transition';
+            }
+        });
+    }
+
+    function openModal(type, category) {
+        selectModalCategory(category || '午餐');
+        document.getElementById('entry-content').value = '';
+        document.getElementById('entry-context').value = '';
+        document.getElementById('entry-cals').value = '';
+        document.getElementById('entry-protein').value = '';
+        const m = document.getElementById('entry-modal');
+        m.classList.remove('hidden');
+        setTimeout(() => {
+            m.classList.remove('opacity-0');
+            document.getElementById('entry-content').focus();
+        }, 10);
+    }
+
+    async function saveEntry() {
+        const category = normalizeMealCategory(document.getElementById('entry-type').value || '午餐');
+        const content = document.getElementById('entry-content').value.trim();
+        const context = document.getElementById('entry-context').value.trim();
+        const cals = Math.round(parseFloat(document.getElementById('entry-cals').value)) || 0;
+        const protein = round1(document.getElementById('entry-protein').value);
+
+        if (!content) {
+            showToast('請輸入餐點內容', true);
+            return;
+        }
+
+        const now = new Date();
+        const todayKey = getDateKey(now);
+        const existingIndex = state.entries.findIndex(
+            e => e.type === 'meal' && getDateKey(e.timestamp) === todayKey && normalizeMealCategory(e.category) === category
+        );
+
+        const entryId = existingIndex !== -1 ? state.entries[existingIndex].id : ('meal_' + Date.now());
+        const entry = {
+            id: entryId,
+            type: 'meal',
+            category,
+            title: content,
+            context,
+            calories: cals,
+            protein,
+            analysis: '',
+            advice: '',
+            updatedAt: Date.now(),
+            timestamp: now.toISOString()
+        };
+
+        if (existingIndex !== -1) {
+            state.entries[existingIndex] = entry;
+        } else {
+            state.entries.unshift(entry);
+        }
+
+        saveData();
+        closeModal('entry-modal');
+        refreshAllViews();
+        showToast(existingIndex !== -1 ? `已更新今日${category}` : `已記錄${category}`);
+
+        try {
+            await db.collection('diet_records').doc(entry.id).set({
+                type: entry.category,
+                title: entry.title,
+                context: entry.context,
+                calories: entry.calories,
+                protein: entry.protein,
+                analysis: '',
+                advice: '',
+                updatedAt: entry.updatedAt,
+                createdAt: firebase.firestore.Timestamp.fromDate(now)
+            }, { merge: true });
+        } catch (err) {
+            console.error("雲端寫入失敗:", err);
+        }
+    }
+
+    async function deleteEntry(id) {
+        if (!confirm('要移除這筆紀錄嗎？')) return;
+        const target = state.entries.find(e => e.id === id);
+        state.entries = state.entries.filter(e => e.id !== id);
+        saveData();
+        refreshAllViews();
+        showToast('已移除紀錄');
+
+        if (target && target.type === 'meal') {
+            try {
+                await db.collection('diet_records').doc(id).delete();
+            } catch (error) {
+                console.error("雲端刪除失敗:", error);
+            }
+        }
+    }
+
+    function openDataModal() {
+        const m = document.getElementById('data-modal');
+        m.classList.remove('hidden');
+        setTimeout(() => m.classList.remove('opacity-0'), 10);
+    }
+
+    async function handleTextImport() {
+        const text = document.getElementById('import-text').value;
+        if (!text.trim()) {
+            showToast('請先貼上表格內容', true);
+            return;
+        }
+
+        const batch = db.batch();
+        let addedCount = 0;
+        let updatedCount = 0;
+        const nowMs = Date.now();
+        const lines = text.split('\n');
+
+        lines.forEach((line, idx) => {
+            let cleanLine = line.trim();
+            if (cleanLine.startsWith('|')) cleanLine = cleanLine.substring(1);
+            if (cleanLine.endsWith('|')) cleanLine = cleanLine.substring(0, cleanLine.length - 1);
+
+            let row = [];
+            if (cleanLine.includes('|')) {
+                row = cleanLine.split('|').map(s => s.trim());
+            } else {
+                const parsed = Papa.parse(cleanLine);
+                if (parsed.data && parsed.data.length > 0) row = parsed.data[0].map(s => s.trim());
+            }
+
+            if (row.length < 3) return;
+
+            const dateMatch = row[0].match(/(\d{4}\/\d{2}\/\d{2})/);
+            if (dateMatch) {
+                const dateStr = dateMatch[1].replace(/\//g, '-');
+                const fullDateString = row[0];
+                let category = '點心/其他';
+                let timeStr = '15:00';
+
+                if (fullDateString.includes('早')) { category = '早餐'; timeStr = '08:00'; }
+                else if (fullDateString.includes('午餐')) { category = '午餐'; timeStr = '12:30'; }
+                else if (fullDateString.includes('晚餐')) { category = '晚餐'; timeStr = '19:00'; }
+                else if (fullDateString.includes('宵夜')) { category = '宵夜'; timeStr = '23:00'; }
+
+                const timestamp = new Date(`${dateStr}T${timeStr}:00`).toISOString();
+                const context = row[1] || '';
+                const content = row[2] || '未紀錄內容';
+                let calories = 0, protein = 0, analysis = '', advice = '';
+
+                if (row.length >= 7 && !isNaN(parseFloat(row[3]))) {
+                    calories = Math.round(parseFloat(row[3])) || 0;
+                    protein = round1(row[4]);
+                    analysis = row[5] || '';
+                    advice = row[6] || '';
+                } else {
+                    analysis = row[3] || '';
+                    advice = row[4] || '';
+                }
+
+                const existingIndex = state.entries.findIndex(
+                    e => e.type === 'meal' && getDateKey(e.timestamp) === dateStr && normalizeMealCategory(e.category) === category
+                );
+
+                const newEntry = {
+                    id: existingIndex !== -1 ? state.entries[existingIndex].id : ('import_' + nowMs + '_' + idx),
+                    type: 'meal',
+                    category,
+                    title: content,
+                    context,
+                    calories,
+                    protein,
+                    analysis,
+                    advice,
+                    updatedAt: nowMs + idx,
+                    timestamp
+                };
+
+                const firebaseData = {
+                    type: newEntry.category,
+                    title: newEntry.title,
+                    context: newEntry.context,
+                    calories: newEntry.calories,
+                    protein: newEntry.protein,
+                    analysis: newEntry.analysis,
+                    advice: newEntry.advice,
+                    updatedAt: newEntry.updatedAt,
+                    createdAt: firebase.firestore.Timestamp.fromDate(new Date(newEntry.timestamp))
+                };
+
+                if (existingIndex !== -1) {
+                    state.entries[existingIndex] = newEntry;
+                    batch.set(db.collection('diet_records').doc(newEntry.id), firebaseData, { merge: true });
+                    updatedCount++;
+                } else {
+                    batch.set(db.collection('diet_records').doc(newEntry.id), firebaseData);
+                    state.entries.push(newEntry);
+                    addedCount++;
+                }
+            }
+        });
+
+        if (addedCount > 0 || updatedCount > 0) {
+            try {
+                document.getElementById('import-text').value = '';
+                await batch.commit();
+                const dedupedMeals = dedupeMealsByDayAndCategory(state.entries.filter(e => e.type === 'meal'));
+                const localWaters = state.entries.filter(e => e.type === 'water' && e.amount > 0);
+                state.entries = [...dedupedMeals, ...localWaters].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                saveData();
+                closeModal('data-modal');
+                refreshAllViews();
+                showToast(`同步完成（新增 ${addedCount}、更新 ${updatedCount}）`);
+            } catch (error) {
+                console.error("寫入失敗:", error);
+                showToast('同步失敗，請檢查網路', true);
+            }
+        } else {
+            showToast('未讀取到有效的表格格式', true);
+        }
+    }
+
+    function exportData() {
+        const backupData = { meals: state.entries, scale: state.scaleData };
+        const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `diet_journal_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('已匯出備份檔案');
+    }
+
+    function handleJSONImport(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const importedData = JSON.parse(e.target.result);
+                if (importedData.meals) {
+                    state.entries = importedData.meals;
+                    state.scaleData = importedData.scale || [];
+                } else if (Array.isArray(importedData)) {
+                    state.entries = importedData;
+                }
+                const dedupedMeals = dedupeMealsByDayAndCategory(state.entries.filter(e => e.type === 'meal'));
+                const localWaters = state.entries.filter(e => e.type === 'water' && e.amount > 0);
+                state.entries = [...dedupedMeals, ...localWaters].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                saveData();
+                localStorage.setItem('scale_entries_v2', JSON.stringify(state.scaleData));
+                closeModal('data-modal');
+                renderScaleData();
+                refreshAllViews();
+                showToast('備份資料已還原');
+            } catch (err) {
+                showToast('檔案格式不正確', true);
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function clearAllData() {
+        if (confirm('確定要清空所有的手帳紀錄嗎？此操作無法還原。')) {
+            state.entries = [];
+            state.scaleData = [];
+            saveData();
+            localStorage.removeItem('scale_entries_v2');
+            closeModal('data-modal');
+            renderScaleData();
+            refreshAllViews();
+            showToast('已清空歷史紀錄');
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('diet_entries_v4', JSON.stringify(state.entries));
+    }
+
+    function closeModal(modalId) {
+        const m = document.getElementById(modalId);
+        m.classList.add('opacity-0');
+        setTimeout(() => m.classList.add('hidden'), 200);
+    }
+
+    ['entry-modal', 'data-modal', 'scale-modal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => {
+            if (e.target.id === id) closeModal(id);
+        });
+    });
+</script>
+</body>
+</html>
