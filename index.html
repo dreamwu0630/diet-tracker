@@ -28,7 +28,7 @@
                     },
                     boxShadow: {
                         'soft': '0 4px 24px -4px rgba(46, 44, 41, 0.04)',
-                        'float': '0 10px 30px -6px rgba(46, 44, 41, 0.18)'
+                        'float': '0 10px 30px -6px rgba(46, 44, 41, 0.22)'
                     }
                 }
             }
@@ -201,9 +201,15 @@
                     <i class="ph ph-book-open-text text-xl text-oat-dark"></i> 每日飲食紀錄
                 </h2>
 
+                <!-- 清楚標示的日期快搜按鈕（解決 iPhone 空白日期框問題） -->
                 <div class="flex items-center gap-2">
-                    <input type="date" id="date-search-input" onchange="handleDateSearch(this.value)" class="text-sm bg-paper text-ink px-3.5 py-2 rounded-full outline-none cursor-pointer">
-                    <button id="clear-date-btn" onclick="clearDateSearch()" class="hidden text-sm text-muted hover:text-ink bg-oat px-3.5 py-2 rounded-full transition">
+                    <div class="relative inline-flex items-center gap-2 bg-paper border border-stone-300/80 hover:border-stone-400 px-3.5 py-2 rounded-full transition">
+                        <i class="ph ph-calendar-blank text-base text-sage"></i>
+                        <span id="date-search-label" class="text-sm font-medium text-ink">依日期篩選</span>
+                        <i class="ph ph-caret-down text-xs text-muted"></i>
+                        <input type="date" id="date-search-input" onchange="handleDateSearch(this.value)" onclick="try{this.showPicker()}catch(e){}" aria-label="依日期篩選" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                    </div>
+                    <button id="clear-date-btn" onclick="clearDateSearch()" class="hidden text-sm font-medium text-ink bg-oat hover:bg-stone-200 px-3.5 py-2 rounded-full transition">
                         顯示全部
                     </button>
                 </div>
@@ -242,10 +248,10 @@
 
                     <div class="flex items-center gap-2">
                         <div class="flex bg-paper p-1 rounded-full">
-                            <button onclick="setChartMetric('calories')" id="metric-cal-btn" class="text-sm font-medium px-3.5 py-1.5 rounded-full bg-surface text-ink shadow-xs transition">熱量</button>
+                            <button onclick="setChartMetric('calories')" id="metric-cal-btn" class="text-sm font-medium px-3.5 py-1.5 rounded-full bg-surface text-ink shadow-sm transition">熱量</button>
                             <button onclick="setChartMetric('protein')" id="metric-pro-btn" class="text-sm font-medium px-3.5 py-1.5 rounded-full text-muted hover:text-ink transition">蛋白質</button>
                         </div>
-                        <select id="chart-range-select" onchange="setChartRange(this.value)" class="text-sm font-medium bg-paper text-ink px-3.5 py-2 rounded-full outline-none cursor-pointer border-0">
+                        <select id="chart-range-select" onchange="setChartRange(this.value)" class="text-sm font-medium bg-paper border border-stone-200 text-ink px-3.5 py-2 rounded-full outline-none cursor-pointer">
                             <optgroup label="快捷天數">
                                 <option value="7">近 7 天</option>
                                 <option value="14" selected>近 14 天</option>
@@ -327,9 +333,9 @@
     </div>
 </div>
 
-<!-- 手機拇指區：半透明霧面懸浮膠囊導覽列 -->
-<nav class="fixed bottom-4 left-1/2 -translate-x-1/2 md:hidden z-30 flex items-center gap-1 px-2 py-2 rounded-full bg-[#2E2C29]/92 backdrop-blur-md text-[#FBF9F5] shadow-float max-w-[95vw]">
-    <button onclick="switchMainTab('journal')" id="nav-tab-journal" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/15 text-white text-xs font-semibold active:scale-95 transition whitespace-nowrap">
+<!-- 手機拇指區：高對比深炭灰半透明懸浮膠囊導覽列 -->
+<nav style="background-color: rgba(46, 44, 41, 0.94);" class="fixed bottom-4 left-1/2 -translate-x-1/2 md:hidden z-30 flex items-center gap-1 px-2 py-2 rounded-full backdrop-blur-md border border-white/10 text-[#FBF9F5] shadow-float max-w-[95vw]">
+    <button onclick="switchMainTab('journal')" id="nav-tab-journal" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/20 text-white text-xs font-semibold active:scale-95 transition whitespace-nowrap">
         <i class="ph ph-book-open-text text-base"></i> 日記
     </button>
     <button onclick="switchMainTab('stats')" id="nav-tab-stats" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-stone-300 hover:bg-white/10 text-xs font-medium active:scale-95 transition whitespace-nowrap">
@@ -338,21 +344,21 @@
     <button onclick="openModal('meal', '午餐')" class="flex items-center gap-1 px-3.5 py-2 rounded-full bg-sage text-white text-xs font-semibold active:scale-95 transition whitespace-nowrap">
         <i class="ph-bold ph-plus text-sm"></i> 記一餐
     </button>
-    <button onclick="addWater()" class="flex items-center gap-1 px-3 py-2 rounded-full hover:bg-white/10 text-xs font-medium active:scale-95 transition whitespace-nowrap">
-        <i class="ph ph-drop text-base text-oat-dark"></i> 水
+    <button onclick="addWater()" class="flex items-center gap-1 px-3 py-2 rounded-full text-stone-200 hover:bg-white/10 text-xs font-medium active:scale-95 transition whitespace-nowrap">
+        <i class="ph ph-drop text-base text-[#E5C6A0]"></i> 水
     </button>
 </nav>
 
 <!-- 柔和提示條 (Toast) -->
 <div id="toast-container" class="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-2">
-    <div class="bg-[#2E2C29]/92 backdrop-blur-md text-[#FBF9F5] text-sm font-medium px-4 py-2.5 rounded-full shadow-float flex items-center gap-2 whitespace-nowrap">
+    <div style="background-color: rgba(46, 44, 41, 0.94);" class="backdrop-blur-md text-[#FBF9F5] text-sm font-medium px-4 py-2.5 rounded-full shadow-float border border-white/10 flex items-center gap-2 whitespace-nowrap">
         <i id="toast-icon" class="ph-fill ph-check-circle text-sage text-lg"></i>
         <span id="toast-message">已儲存</span>
     </div>
 </div>
 
 <!-- 體態彈窗 -->
-<div id="scale-modal" class="fixed inset-0 bg-stone-900/30 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-200 flex items-end sm:items-center justify-center">
+<div id="scale-modal" class="fixed inset-0 bg-stone-900/35 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-200 flex items-end sm:items-center justify-center">
     <div class="bg-surface w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-7 shadow-xl">
         <div class="flex justify-between items-center mb-5">
             <h3 class="text-lg font-bold text-ink">更新體態數據</h3>
@@ -363,16 +369,16 @@
         <div class="space-y-4">
             <div>
                 <label class="block text-sm font-medium text-muted mb-1.5">體重 (kg)</label>
-                <input type="number" step="0.1" id="input-weight" placeholder="例如：72.5" class="w-full bg-paper rounded-2xl px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sage/30 transition">
+                <input type="number" step="0.1" id="input-weight" placeholder="例如：72.5" class="w-full bg-paper border border-stone-200 rounded-2xl px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sage/30 transition">
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block text-sm font-medium text-muted mb-1.5">體脂率 (%) 選填</label>
-                    <input type="number" step="0.1" id="input-fat" placeholder="-" class="w-full bg-paper rounded-2xl px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sage/30 transition">
+                    <input type="number" step="0.1" id="input-fat" placeholder="-" class="w-full bg-paper border border-stone-200 rounded-2xl px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sage/30 transition">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-muted mb-1.5">腰圍 (cm) 選填</label>
-                    <input type="number" step="0.1" id="input-waist" placeholder="-" class="w-full bg-paper rounded-2xl px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sage/30 transition">
+                    <input type="number" step="0.1" id="input-waist" placeholder="-" class="w-full bg-paper border border-stone-200 rounded-2xl px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sage/30 transition">
                 </div>
             </div>
             <button onclick="saveScaleData()" class="w-full bg-ink text-paper font-medium rounded-2xl py-3.5 text-base hover:opacity-90 transition mt-2">
@@ -383,7 +389,7 @@
 </div>
 
 <!-- 飲食手動新增彈窗 -->
-<div id="entry-modal" class="fixed inset-0 bg-stone-900/30 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-200 flex items-end sm:items-center justify-center">
+<div id="entry-modal" class="fixed inset-0 bg-stone-900/35 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-200 flex items-end sm:items-center justify-center">
     <div class="bg-surface w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-7 shadow-xl">
         <div class="flex justify-between items-center mb-5">
             <h3 class="text-lg font-bold text-ink" id="modal-title">記一餐</h3>
@@ -403,20 +409,20 @@
 
             <div>
                 <label class="block text-sm font-medium text-muted mb-1.5">吃了什麼</label>
-                <input type="text" id="entry-content" placeholder="例如：手撕雞餐盒、少飯" class="w-full bg-paper rounded-2xl px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sage/30 transition">
+                <input type="text" id="entry-content" placeholder="例如：手撕雞餐盒、少飯" class="w-full bg-paper border border-stone-200 rounded-2xl px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sage/30 transition">
             </div>
             <div>
                 <label class="block text-sm font-medium text-muted mb-1.5">備註 / 身體感覺（選填）</label>
-                <input type="text" id="entry-context" placeholder="例如：八分飽、飯後不累" class="w-full bg-paper rounded-2xl px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sage/30 transition">
+                <input type="text" id="entry-context" placeholder="例如：八分飽、飯後不累" class="w-full bg-paper border border-stone-200 rounded-2xl px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sage/30 transition">
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block text-sm font-medium text-muted mb-1.5">估算熱量 (大卡)</label>
-                    <input type="number" id="entry-cals" placeholder="選填" class="w-full bg-paper rounded-2xl px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sage/30 transition">
+                    <input type="number" id="entry-cals" placeholder="選填" class="w-full bg-paper border border-stone-200 rounded-2xl px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sage/30 transition">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-muted mb-1.5">蛋白質 (克)</label>
-                    <input type="number" step="0.1" id="entry-protein" placeholder="選填" class="w-full bg-paper rounded-2xl px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sage/30 transition">
+                    <input type="number" step="0.1" id="entry-protein" placeholder="選填" class="w-full bg-paper border border-stone-200 rounded-2xl px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sage/30 transition">
                 </div>
             </div>
             <button onclick="saveEntry()" class="w-full bg-sage text-white font-medium rounded-2xl py-3.5 text-base hover:opacity-90 transition mt-2">
@@ -427,7 +433,7 @@
 </div>
 
 <!-- 資料管理彈窗 -->
-<div id="data-modal" class="fixed inset-0 bg-stone-900/30 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-200 flex items-end sm:items-center justify-center">
+<div id="data-modal" class="fixed inset-0 bg-stone-900/35 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-200 flex items-end sm:items-center justify-center">
     <div class="bg-surface w-full max-w-md rounded-t-3xl sm:rounded-3xl p-7 shadow-xl overflow-y-auto max-h-[85vh]">
         <div class="flex justify-between items-center mb-5 pb-3 border-b border-stone-100">
             <h3 class="text-lg font-bold text-ink">資料管理與備份</h3>
@@ -440,7 +446,7 @@
             <div>
                 <h4 class="text-base font-bold text-ink mb-1">貼上 Markdown 筆記同步</h4>
                 <p class="text-sm text-muted mb-3 leading-relaxed">把整理好的飲食表格貼在下方，會自動整理並同步到雲端。</p>
-                <textarea id="import-text" rows="4" class="w-full p-4 text-sm bg-paper rounded-2xl outline-none focus:ring-2 focus:ring-sage/30 resize-none" placeholder="貼上表格內容..."></textarea>
+                <textarea id="import-text" rows="4" class="w-full p-4 text-sm bg-paper border border-stone-200 rounded-2xl outline-none focus:ring-2 focus:ring-sage/30 resize-none" placeholder="貼上表格內容..."></textarea>
                 <button onclick="handleTextImport()" class="w-full mt-3 py-3 bg-ink text-paper text-sm font-medium rounded-2xl hover:opacity-90 transition">
                     執行同步更新
                 </button>
@@ -542,14 +548,14 @@
             viewStats.classList.add('hidden');
             topJournal.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 rounded-full text-sm font-bold bg-ink text-paper transition';
             topStats.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 rounded-full text-sm font-semibold text-muted hover:text-ink transition';
-            navJournal.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/15 text-white text-xs font-semibold active:scale-95 transition whitespace-nowrap';
+            navJournal.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/20 text-white text-xs font-semibold active:scale-95 transition whitespace-nowrap';
             navStats.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full text-stone-300 hover:bg-white/10 text-xs font-medium active:scale-95 transition whitespace-nowrap';
         } else {
             viewJournal.classList.add('hidden');
             viewStats.classList.remove('hidden');
             topStats.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 rounded-full text-sm font-bold bg-ink text-paper transition';
             topJournal.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 rounded-full text-sm font-semibold text-muted hover:text-ink transition';
-            navStats.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/15 text-white text-xs font-semibold active:scale-95 transition whitespace-nowrap';
+            navStats.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/20 text-white text-xs font-semibold active:scale-95 transition whitespace-nowrap';
             navJournal.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full text-stone-300 hover:bg-white/10 text-xs font-medium active:scale-95 transition whitespace-nowrap';
 
             setTimeout(() => {
@@ -574,7 +580,6 @@
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    // 同一天＋同餐別自動去重（保留最新／資料最完整的紀錄）
     function pickBetterMeal(a, b) {
         const updA = Number(a.updatedAt) || 0;
         const updB = Number(b.updatedAt) || 0;
@@ -614,7 +619,6 @@
         }
     }
 
-    // 以雲端餐點為唯一基準（保留本機喝水與體態，避免舊快取覆蓋雲端）
     async function syncFromFirebase() {
         try {
             const snapshot = await db.collection('diet_records').get();
@@ -766,10 +770,10 @@
         const calBtn = document.getElementById('metric-cal-btn');
         const proBtn = document.getElementById('metric-pro-btn');
         if (metric === 'calories') {
-            calBtn.className = 'text-sm font-medium px-3.5 py-1.5 rounded-full bg-surface text-ink shadow-xs transition';
+            calBtn.className = 'text-sm font-medium px-3.5 py-1.5 rounded-full bg-surface text-ink shadow-sm transition';
             proBtn.className = 'text-sm font-medium px-3.5 py-1.5 rounded-full text-muted hover:text-ink transition';
         } else {
-            proBtn.className = 'text-sm font-medium px-3.5 py-1.5 rounded-full bg-surface text-sage shadow-xs transition';
+            proBtn.className = 'text-sm font-medium px-3.5 py-1.5 rounded-full bg-surface text-sage shadow-sm transition';
             calBtn.className = 'text-sm font-medium px-3.5 py-1.5 rounded-full text-muted hover:text-ink transition';
         }
         renderChart();
@@ -1276,14 +1280,21 @@
     function handleDateSearch(dateVal) {
         selectedSearchDate = dateVal;
         const clearBtn = document.getElementById('clear-date-btn');
-        if (dateVal) clearBtn.classList.remove('hidden');
-        else clearBtn.classList.add('hidden');
+        const labelEl = document.getElementById('date-search-label');
+        if (dateVal) {
+            clearBtn.classList.remove('hidden');
+            labelEl.textContent = dateVal.replace(/-/g, '/');
+        } else {
+            clearBtn.classList.add('hidden');
+            labelEl.textContent = '依日期篩選';
+        }
         renderTimeline();
     }
 
     function clearDateSearch() {
         selectedSearchDate = '';
         document.getElementById('date-search-input').value = '';
+        document.getElementById('date-search-label').textContent = '依日期篩選';
         document.getElementById('clear-date-btn').classList.add('hidden');
         renderTimeline();
     }
